@@ -7,6 +7,7 @@ database.db
 *.db
 static/uploads/*
 static/item_images/*
+!static/item_images/.gitkeep
 .env
 .DS_Store
 Thumbs.db
