@@ -1,0 +1,12 @@
+venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+database.db
+*.db
+static/uploads/*
+static/item_images/*
+.env
+.git/
+.gitignore

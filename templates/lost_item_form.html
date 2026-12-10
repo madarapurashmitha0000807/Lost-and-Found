@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block title %}Report a Lost Item - Lost &amp; Found Detective{% endblock %}
+
+{% block content %}
+<div class="report-split">
+    <aside class="report-aside report-aside-lost">
+        <div>
+            <span class="aside-tag">Lost Report</span>
+            <h1>Report a Lost Item</h1>
+            <p>
+                Lost something around campus? Provide clear details and an optional reference photo so finders can recognize it quickly.
+            </p>
+        </div>
+        <ul class="aside-tips">
+            <li>Include distinctive colors, brand names, or stickers.</li>
+            <li>Pinpoint the last building, classroom, or walkway.</li>
+            <li>Optional photos accept PNG, JPG, JPEG, or WEBP.</li>
+        </ul>
+    </aside>
+
+    <section class="report-panel">
+        <form method="post" action="{{ url_for('submit_lost_item') }}" enctype="multipart/form-data">
+            <div class="form-group">
+                <label for="title">Item Title</label>
+                <input
+                    type="text"
+                    id="title"
+                    name="title"
+                    value="{{ form_data.get('title', '') }}"
+                    placeholder="e.g., Navy Canvas Backpack"
+                    required
+                >
+            </div>
+            <div class="form-group">
+                <label for="description">Category / Description</label>
+                <textarea
+                    id="description"
+                    name="description"
+                    placeholder="Describe the category, color, brand, and any unique details"
+                    required
+                >{{ form_data.get('description', '') }}</textarea>
+            </div>
+            <div class="field-row">
+                <div class="form-group">
+                    <label for="location">Last Seen Location</label>
+                    <input
+                        type="text"
+                        id="location"
+                        name="location"
+                        value="{{ form_data.get('location', '') }}"
+                        placeholder="e.g., Engineering Hall Room 204"
+                        required
+                    >
+                </div>
+                <div class="form-group">
+                    <label for="date_reported">Date Lost</label>
+                    <input
+                        type="date"
+                        id="date_reported"
+                        name="date_reported"
+                        value="{{ form_data.get('date_reported', '') }}"
+                        required
+                    >
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="photo">Optional Photo Upload</label>
+                <input
+                    type="file"
+                    id="photo"
+                    name="photo"
+                    accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp"
+                >
+                <span class="field-hint">Allowed formats: PNG, JPG, JPEG, WEBP.</span>
+            </div>
+            <button type="submit" class="btn-primary btn-lost">Publish Lost Item Report</button>
+        </form>
+    </section>
+</div>
+{% endblock %}

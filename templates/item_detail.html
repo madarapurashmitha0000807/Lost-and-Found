@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+
+{% block title %}{{ item.title }} - Case File | Lost &amp; Found Detective{% endblock %}
+
+{% block content %}
+<a class="back-link" href="{{ url_for('home') }}">&larr; Back to Campus Portal</a>
+
+<div class="detail-layout">
+    <section class="evidence-panel">
+        <div class="evidence-head">
+            <div>
+                <span class="type-tag {% if item.item_type == 'lost' %}type-tag-lost{% else %}type-tag-found{% endif %}">
+                    {{ 'Lost Item Report' if item.item_type == 'lost' else 'Found Item Report' }}
+                </span>
+                <h1 style="margin-bottom: 0;">{{ item.title }}</h1>
+            </div>
+            <span class="status-badge {% if item.status == 'Claimed / Verified' %}status-badge-verified{% endif %}">
+                {{ item.status }}
+            </span>
+        </div>
+
+        {% if item.image_filename %}
+            <img
+                class="evidence-photo"
+                src="{{ url_for('static', filename='item_images/' + item.image_filename) }}"
+                alt="{{ item.title }}"
+            >
+        {% else %}
+            <div class="evidence-placeholder">No Photograph Uploaded</div>
+        {% endif %}
+
+        <div class="meta-grid">
+            <div class="meta-tile">
+                <div class="meta-label">{{ 'Last Seen Location' if item.item_type == 'lost' else 'Found Location' }}</div>
+                <div class="meta-value">{{ item.location }}</div>
+            </div>
+            <div class="meta-tile">
+                <div class="meta-label">{{ 'Date Lost' if item.item_type == 'lost' else 'Date Found' }}</div>
+                <div class="meta-value">{{ item.date_reported }}</div>
+            </div>
+            <div class="meta-tile">
+                <div class="meta-label">Current Status</div>
+                <div class="meta-value">{{ item.status }}</div>
+            </div>
+            <div class="meta-tile">
+                <div class="meta-label">Submitted By</div>
+                <div class="meta-value">{{ item.reporter_name }}</div>
+            </div>
+        </div>
+
+        <div class="desc-block">
+            <div class="meta-label">Category &amp; Description</div>
+            <p style="margin: 0.25rem 0 0; color: var(--ink-primary);">{{ item.description }}</p>
+        </div>
+
+        {% if item.item_type == 'found' %}
+            {% if item.status != 'Claimed / Verified' %}
+                <div class="claim-box">
+                    <h3>Claim &amp; Verify Ownership</h3>
+                    <p style="font-size: 0.9rem; margin: 0 0 0.85rem;">
+                        Answer the finder's secret ownership question below to verify this item belongs to you.
+                    </p>
+                    <form method="post" action="{{ url_for('item_detail', item_id=item.id) }}">
+                        <div class="form-group">
+                            <label for="verification_answer">{{ item.verification_question }}</label>
+                            <input
+                                type="text"
+                                id="verification_answer"
+                                name="verification_answer"
+                                placeholder="Enter your answer"
+                                required
+                            >
+                        </div>
+                        <button type="submit" class="btn-primary btn-found">Verify Ownership &amp; Claim</button>
+                    </form>
+                </div>
+            {% else %}
+                <div class="contact-reveal">
+                    <h3>Status: Claimed / Verified</h3>
+                    {% if can_view_finder_contact %}
+                        <p style="margin: 0.25rem 0 0; color: #065f46; font-size: 0.94rem;">
+                            Ownership has been verified. Coordinate pickup with the finder:<br>
+                            <strong>Finder Name:</strong> {{ item.reporter_name }}<br>
+                            <strong>Finder Email:</strong> {{ item.reporter_email }}
+                        </p>
+                    {% else %}
+                        <p style="margin: 0.25rem 0 0; color: #065f46; font-size: 0.94rem;">
+                            This found item has already been claimed and verified by its owner.
+                        </p>
+                    {% endif %}
+                </div>
+            {% endif %}
+        {% endif %}
+    </section>
+
+    <aside class="match-panel">
+        <h2>AI Detective Match Results</h2>
+        <p style="margin: 0; font-size: 0.92rem;">
+            Comparing against open {{ 'Found' if item.item_type == 'lost' else 'Lost' }} item reports across campus.
+        </p>
+
+        {% if top_matches %}
+            <div class="match-list">
+                {% for match in top_matches %}
+                    <article class="match-card">
+                        <div class="match-card-top">
+                            <h3 class="match-title">
+                                <a href="{{ url_for('item_detail', item_id=match.id) }}">{{ match.title }}</a>
+                            </h3>
+                            <span class="confidence-pill {% if match.confidence >= 75 %}conf-high{% elif match.confidence >= 60 %}conf-mid{% else %}conf-low{% endif %}">
+                                {{ match.confidence }}% Match
+                            </span>
+                        </div>
+                        <div class="confidence-track" aria-hidden="true">
+                            <div class="confidence-fill" style="width: {{ match.confidence }}%;"></div>
+                        </div>
+                        <p class="match-explanation">{{ match.explanation }}</p>
+                        <div class="match-meta">
+                            {{ match.location }} &bull; {{ match.date_reported }}
+                        </div>
+                    </article>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="board-empty" style="padding: 1.5rem 0.5rem;">
+                No open {{ 'Found' if item.item_type == 'lost' else 'Lost' }} item reports to compare right now.
+            </div>
+        {% endif %}
+    </aside>
+</div>
+{% endblock %}

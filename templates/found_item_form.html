@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+
+{% block title %}Report a Found Item - Lost &amp; Found Detective{% endblock %}
+
+{% block content %}
+<div class="report-split">
+    <aside class="report-aside report-aside-found">
+        <div>
+            <span class="aside-tag">Found Report</span>
+            <h1>Report a Found Item</h1>
+            <p>
+                Found an unattended belonging on campus? Log where you found it and set a secret verification check for the real owner.
+            </p>
+        </div>
+        <ul class="aside-tips">
+            <li>Keep the public description helpful without spoiling the secret check.</li>
+            <li>Choose a question only the true owner would know.</li>
+            <li>Optional photos accept PNG, JPG, JPEG, or WEBP.</li>
+        </ul>
+    </aside>
+
+    <section class="report-panel">
+        <form method="post" action="{{ url_for('submit_found_item') }}" enctype="multipart/form-data">
+            <div class="form-group">
+                <label for="title">Item Title</label>
+                <input
+                    type="text"
+                    id="title"
+                    name="title"
+                    value="{{ form_data.get('title', '') }}"
+                    placeholder="e.g., Silver Wireless Earbuds Case"
+                    required
+                >
+            </div>
+            <div class="form-group">
+                <label for="description">Category / Description</label>
+                <textarea
+                    id="description"
+                    name="description"
+                    placeholder="Describe the category, general look, and condition"
+                    required
+                >{{ form_data.get('description', '') }}</textarea>
+            </div>
+            <div class="field-row">
+                <div class="form-group">
+                    <label for="location">Found Location</label>
+                    <input
+                        type="text"
+                        id="location"
+                        name="location"
+                        value="{{ form_data.get('location', '') }}"
+                        placeholder="e.g., Main Quad Benches"
+                        required
+                    >
+                </div>
+                <div class="form-group">
+                    <label for="date_reported">Date Found</label>
+                    <input
+                        type="date"
+                        id="date_reported"
+                        name="date_reported"
+                        value="{{ form_data.get('date_reported', '') }}"
+                        required
+                    >
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="photo">Optional Photo Upload</label>
+                <input
+                    type="file"
+                    id="photo"
+                    name="photo"
+                    accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp"
+                >
+                <span class="field-hint">Allowed formats: PNG, JPG, JPEG, WEBP.</span>
+            </div>
+
+            <fieldset class="verification-box">
+                <legend>Ownership Verification</legend>
+                <div class="form-group">
+                    <label for="verification_question">Secret Ownership Verification Question</label>
+                    <input
+                        type="text"
+                        id="verification_question"
+                        name="verification_question"
+                        value="{{ form_data.get('verification_question', '') }}"
+                        placeholder="What color is the phone case or wallpaper?"
+                        required
+                    >
+                </div>
+                <div class="form-group">
+                    <label for="verification_answer">Expected Secret Answer</label>
+                    <input
+                        type="text"
+                        id="verification_answer"
+                        name="verification_answer"
+                        value="{{ form_data.get('verification_answer', '') }}"
+                        placeholder="e.g., Midnight blue"
+                        required
+                    >
+                </div>
+            </fieldset>
+
+            <button type="submit" class="btn-primary btn-found">Publish Found Item Report</button>
+        </form>
+    </section>
+</div>
+{% endblock %}

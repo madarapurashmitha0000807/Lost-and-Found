@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block title %}Login - Lost &amp; Found Detective{% endblock %}
+
+{% block content %}
+<section class="card card-narrow">
+    <h1>Welcome Back</h1>
+    <p style="margin-top: -0.25rem; margin-bottom: 1.5rem; font-size: 0.95rem;">
+        Log in to your Lost &amp; Found Detective campus account.
+    </p>
+    <form method="post" action="{{ url_for('login') }}">
+        <div class="form-group">
+            <label for="email">Campus Email</label>
+            <input type="email" id="email" name="email" value="{{ email or '' }}" placeholder="alex@campus.edu" required>
+        </div>
+        <div class="form-group">
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" placeholder="Enter your password" required>
+        </div>
+        <button type="submit" class="btn-primary">Log In</button>
+    </form>
+    <p class="form-footer">
+        New to the portal? <a href="{{ url_for('register') }}">Create an account</a>
+    </p>
+</section>
+{% endblock %}

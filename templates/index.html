@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+
+{% block title %}Lost &amp; Found Detective - Campus Portal{% endblock %}
+
+{% macro render_board(board_title, board_variant, items, empty_message, location_label, date_label) %}
+<section class="board">
+    <div class="board-head board-head-{{ board_variant }}">
+        <h2>{{ board_title }}</h2>
+        <span class="board-count">{{ items|length }}</span>
+    </div>
+    {% if items %}
+        <div class="board-list">
+            {% for item in items %}
+                <article class="dossier-card">
+                    {% if item.image_filename %}
+                        <img
+                            class="dossier-thumb"
+                            src="{{ url_for('static', filename='item_images/' + item.image_filename) }}"
+                            alt="{{ item.title }}"
+                        >
+                    {% else %}
+                        <div class="dossier-placeholder">No Photo</div>
+                    {% endif %}
+                    <div class="dossier-content">
+                        <div class="dossier-top">
+                            <h3 class="dossier-title">
+                                <a href="{{ url_for('item_detail', item_id=item.id) }}">{{ item.title }}</a>
+                            </h3>
+                            <span class="status-badge {% if item.status == 'Claimed / Verified' %}status-badge-verified{% endif %}">
+                                {{ item.status }}
+                            </span>
+                        </div>
+                        <div class="dossier-meta">
+                            <span><strong>{{ location_label }}:</strong> {{ item.location }}</span>
+                            <span><strong>{{ date_label }}:</strong> {{ item.date_reported }}</span>
+                        </div>
+                        <a class="dossier-cta" href="{{ url_for('item_detail', item_id=item.id) }}">
+                            Inspect Case &amp; AI Matches &rarr;
+                        </a>
+                    </div>
+                </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="board-empty">{{ empty_message }}</div>
+    {% endif %}
+</section>
+{% endmacro %}
+
+{% block content %}
+<section class="dispatch-banner">
+    <div>
+        <div class="dispatch-eyebrow">Campus Recovery Desk</div>
+        <h1>Lost &amp; Found Detective - Campus Portal</h1>
+        <p style="margin-bottom: 0;">
+            Welcome to the Lost &amp; Found Detective Campus Portal! Submit missing belongings, log found items with verification checks, and let the Detective engine alert you when a match appears.
+        </p>
+        <div class="dispatch-stats">
+            <span class="stat-pill stat-lost">{{ lost_items|length }} Lost Reports</span>
+            <span class="stat-pill stat-found">{{ found_items|length }} Found Reports</span>
+        </div>
+    </div>
+    <div class="dispatch-actions">
+        <a class="action-tile action-tile-lost" href="{{ url_for('submit_lost_item') }}">
+            <span>Report a Lost Item</span>
+            <span aria-hidden="true">&rarr;</span>
+        </a>
+        <a class="action-tile action-tile-found" href="{{ url_for('submit_found_item') }}">
+            <span>Report a Found Item</span>
+            <span aria-hidden="true">&rarr;</span>
+        </a>
+    </div>
+</section>
+
+{% if session.get("user_id") and unread_count > 0 %}
+<section class="alert-banner" aria-label="Unread AI Match Notifications">
+    <div class="alert-banner-head">
+        <h2 class="alert-banner-title">Unread AI Detective Alerts ({{ unread_count }})</h2>
+    </div>
+    <div class="alert-items">
+        {% for n in user_notifications if not n.is_read %}
+            <div class="alert-item">
+                <span>{{ n.message }}</span>
+                <div class="alert-item-actions">
+                    {% if n.item_id %}
+                        <a class="notif-link" href="{{ url_for('item_detail', item_id=n.item_id) }}">Inspect Match &rarr;</a>
+                    {% endif %}
+                    <form action="{{ url_for('mark_notification_read', notification_id=n.id) }}" method="post" style="margin: 0;">
+                        <input type="hidden" name="next" value="{{ url_for('home') }}">
+                        <button type="submit" class="btn-mark-read">Mark as Read</button>
+                    </form>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+<div class="boards-split">
+    {{ render_board(
+        "Lost Item Reports",
+        "lost",
+        lost_items,
+        "No lost item reports filed yet.",
+        "Last Seen",
+        "Date Lost"
+    ) }}
+
+    {{ render_board(
+        "Found Item Reports",
+        "found",
+        found_items,
+        "No found item reports filed yet.",
+        "Found At",
+        "Date Found"
+    ) }}
+</div>
+{% endblock %}
